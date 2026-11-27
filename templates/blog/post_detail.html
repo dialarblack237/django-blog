@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ post.title }}{% if not post.is_published %} <span class="badge draft">Draft</span>{% endif %}</h1>
+  <p class="meta">By {{ post.author.username }} &middot; {{ post.created_at|date:"M j, Y" }}</p>
+  <div class="body">{{ post.body|linebreaks }}</div>
+  {% if user == post.author %}
+    <p><a href="{% url 'blog:post_update' post.slug %}">Edit</a> &middot;
+       <a href="{% url 'blog:post_delete' post.slug %}">Delete</a></p>
+  {% endif %}
+</article>
+
+<section id="comments">
+  <h2>Comments ({{ comments|length }})</h2>
+  {% for c in comments %}
+    <div class="comment">
+      <p class="meta">{{ c.author.username }} &middot; {{ c.created_at|date:"M j, Y H:i" }}</p>
+      <p>{{ c.body|linebreaksbr }}</p>
+      {% if user == c.author or user.is_staff %}
+        <form method="post" action="{% url 'blog:comment_delete' c.pk %}">{% csrf_token %}
+          <button type="submit" class="link">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+
+  {% if post.is_published %}
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'blog:comment_create' post.slug %}">{% csrf_token %}
+        {{ comment_form.body }}
+        <button type="submit">Post comment</button>
+      </form>
+    {% else %}
+      <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to comment.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

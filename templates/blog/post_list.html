@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Latest posts</h1>
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search posts..." aria-label="Search posts">
+  <button type="submit">Search</button>
+</form>
+{% for post in posts %}
+  <article class="card">
+    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+    <p class="meta">By {{ post.author.username }} &middot; {{ post.published_at|date:"M j, Y" }}</p>
+    <p>{{ post.body|truncatewords:35 }}</p>
+  </article>
+{% empty %}
+  <p>No posts found.</p>
+{% endfor %}
+{% include "blog/_pagination.html" %}
+{% endblock %}
